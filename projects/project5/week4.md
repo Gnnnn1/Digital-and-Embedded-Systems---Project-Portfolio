@@ -6,7 +6,7 @@
 
 We extended the ESP32 audio path into a vocal harmonizer. Our goal was to hear how the same phrase would sound a musical third above and below the original melody. We used a two-second recording so the words, rhythm and timing stayed the same for all three passes.
 
-[Watch the demonstration (MP4, 39 seconds)](../../assets/project5/demo.mp4) · [View the system diagram](../../assets/project5/system.png)
+[Watch the demonstration (MP4, 39 seconds)](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4) · [View the system diagram](../../assets/project5/system.png)
 
 ## 2. Design Summary
 
