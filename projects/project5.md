@@ -8,7 +8,7 @@
 
 We built a vocal harmonizer that records a two-second phrase and plays it back three times. First we hear the original, then a harmony a musical third above it, then a third below it. Replaying the same phrase lets us compare the pitch changes without asking a singer to repeat the performance.
 
-[Watch the hardware demonstration (MP4, 39 seconds)](../assets/project5/demo.mp4) · [View the assembled prototype](../assets/project5/prototype.jpg)
+[Watch the hardware demonstration (MP4, 39 seconds)](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4) · [View the assembled prototype](../assets/project5/prototype.jpg)
 
 ## System Design
 
@@ -35,14 +35,14 @@ We first tested continuous microphone-to-speaker playback. We then added a movin
 | Test | Result | Evidence |
 |---|---|---|
 | Audio capture and output | Speech changed the input amplitude, claps produced sharp peaks, and speech played continuously through the speaker. | [Interface tests](project5/week2.md#3-testing-and-results) |
-| Live filtering | Four samples gave the best balance of smoothing and speech clarity. Sixteen samples made speech sound muffled. | [Filter comparison](project5/week3.md#3-testing-and-results) |
+| Live filtering | Four samples gave the best balance of smoothing and speech clarity. Sixteen samples made speech sound muffled. | [Serial Plotter captures](project5/week3.md#measured-waveforms) |
 | Vocal harmony | The same short phrase can be heard at different pitches. The final program plays the original, upper and lower parts in sequence. | [Listening guide](project5/week4.md#3-testing-and-results) |
 
 **Limitations** — A short phrase may contain too few different notes to establish a key. The detector can also carry the previous note through a consonant. The video demonstrates an audible pitch change. Measuring tuning accuracy would require a known input and a frequency measurement for each output.
 
 ## Final Deliverables
 
-- **Demonstration video** — [Vocal harmonizer on the breadboard](../assets/project5/demo.mp4)
+- **Demonstration video** — [Vocal harmonizer on the breadboard](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4)
 - **Source code** — [Earlier live-mixing sketch](../code/project5/LiveHarmony/LiveHarmony.ino) and [final playback algorithm](project5/week4.md#2-design-summary). The sketch mixes voices continuously. The final recorded-playback sketch is documented separately and its source file is unavailable here.
 - **Hardware diagrams** — [System block diagram](../assets/project5/system.png) and [GPIO wiring](../assets/project5/wiring.png)
 - **Supporting documentation and test results** — [Sampling and filter tests](project5/week3.md) and [harmony development and verification](project5/week4.md)
