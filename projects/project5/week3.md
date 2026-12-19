@@ -66,25 +66,25 @@ These Arduino Serial Plotter captures show the 500 Hz test in the time domain. *
 
 The red and blue traces nearly overlap. The filter changes the waveform very little.
 
-![Arduino Serial Plotter with a 2-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength2.png)
+![Arduino Serial Plotter with a 2-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength2.webp)
 
 #### Window of 4
 
 The red peaks are slightly smoother and occur just after the blue peaks. This setting also gave us the clearest speech while reducing noise.
 
-![Arduino Serial Plotter with a 4-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength4.png)
+![Arduino Serial Plotter with a 4-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength4.webp)
 
 #### Window of 8
 
 The red peaks shift farther to the right and the peak-to-peak amplitude decreases. The delay is especially clear on the steep sides of each cycle.
 
-![Arduino Serial Plotter with an 8-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength8.png)
+![Arduino Serial Plotter with an 8-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength8.webp)
 
 #### Window of 16
 
 The red trace has the smallest swing relative to its input and the largest visible delay. The blue peaks occur about a quarter cycle before the corresponding red peaks.
 
-![Arduino Serial Plotter with a 16-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength16.png)
+![Arduino Serial Plotter with a 16-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength16.webp)
 
 ### Calculated frequency response
 
@@ -100,9 +100,13 @@ Processing stayed below **16,000 µs per 256-frame block** and playback remained
 
 ## 4. Challenges and Solutions
 
-The first sample of each block still depends on the previous block. For example, if the last three samples were 8, 12 and 16 and the next block starts with 20, the correct four-sample average is 14. Clearing the history would give 5. Keeping the history and running sum between calls avoids this artificial jump.
+The first output in a new block still depends on the last three samples of the previous block. We kept the history and running sum between calls to avoid a sudden jump in the output.
 
-The four-sample filter remained available for later tests. We disabled it by default for the final harmony playback to preserve the original vocal detail.
+![Four-sample filter retaining 8, 12 and 16 from block A and adding 20 from block B to produce 14](../../assets/project5/dma-history.png)
+
+*Worked example using illustrative sample values.* Clearing the buffer would replace the three retained samples with zeros and reduce the first output from 14 to 5.
+
+The four-sample filter remained available for later tests. We disabled it by default in the live harmonizer to preserve the original vocal detail.
 
 ## 5. Individual Contributions
 
@@ -111,6 +115,6 @@ The four-sample filter remained available for later tests. We disabled it by def
 
 ## 6. Next Steps
 
-Use the working audio path to record a short phrase, estimate its pitch and key, and compare the original with upper and lower harmonies. Reduce the processing block to 128 frames for the application stage.
+Reduce the audio block to 128 frames, estimate pitch and key from the live microphone signal, and mix the upper and lower harmonies with the original voice in real time.
 
 [← Week 2](week2.md) · [Continue to Week 4 →](week4.md)

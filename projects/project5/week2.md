@@ -10,15 +10,33 @@ We brought up the audio path in two stages. First we checked whether the INMP441
 
 ### I²S wiring
 
-![INMP441 connected to ESP32 GPIO 26, 27 and 33. MAX98357A connected to GPIO 14, 15 and 22. Both modules share ground.](../../assets/project5/wiring.png)
+We used two I²S ports. The ESP32 supplies the bit clock and word-select signal on each port. GPIO33 receives microphone data and GPIO22 sends audio to the amplifier.
 
-| Signal | INMP441 · I²S0 receive | MAX98357A · I²S1 transmit |
+![Point-to-point wiring between the ESP32, INMP441, MAX98357A and speaker](../../assets/project5/wiring.png)
+
+*Wiring guide reconstructed from our final connections and [Arduino pin assignments](../../code/project5/LiveHarmony/LiveHarmony.ino#L28-L37). The colours identify signal functions. Follow the printed pin names for each module.*
+
+| Connection | INMP441 · I²S0 receive | MAX98357A · I²S1 transmit |
 |---|---|---|
+| Supply | ESP32 3V3 → VDD | ESP32 3V3 → VIN |
+| Ground | ESP32 GND → GND | ESP32 GND → GND |
 | Bit clock | GPIO26 → SCK | GPIO14 → BCLK |
 | Word select | GPIO27 → WS | GPIO15 → LRC |
 | Audio data | SD → GPIO33 | GPIO22 → DIN |
+| Channel and enable | L/R → GND for the left slot | SD / MODE → 3V3 |
+| Gain | — | GAIN left unconnected |
 
-The ESP32 supplies the clocks on both ports. Audio data flows into GPIO33 and out of GPIO22. We grounded the microphone’s L/R pin to select the left slot. The amplifier drives a single speaker.
+### Circuit schematic
+
+![Module schematic with the 3.3 V supply, common ground, two I²S ports and speaker wired across the amplifier outputs](../../assets/project5/schematic.png)
+
+*Reconstructed electrical connections of the final circuit.* The ESP32 receives USB power. Its 3V3 pin supplies both the microphone VDD and amplifier VIN. The ground symbols share one common return.
+
+**The two SD pins have different functions.** On the INMP441, SD carries audio samples to GPIO33. On the MAX98357A, SD / MODE enables the amplifier and selects the channel. The amplifier receives its audio through DIN.
+
+We connected the two speaker leads to SPK+ and SPK−. Neither speaker lead connects to the breadboard ground rail.
+
+[View the full-size schematic](../../assets/project5/schematic.png) · [Compare with the final circuit photo](../project5.md#final-working-circuit)
 
 ### Sample format and timing
 
@@ -54,7 +72,7 @@ The [live prototype’s I²S setup and processing loop](../../code/project5/Live
 | Listen through the speaker | We heard our speech without major distortion. | The microphone and amplifier worked together. |
 | Continue speaking | Playback continued without major interruptions. | The transfer loop kept up during the test. |
 
-The [assembled prototype](../../assets/project5/prototype.jpg) shows the physical separation between the speaker and microphone. The [final demonstration](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4) shows the same hardware operating with harmony processing.
+The [final circuit photograph](../project5.md#final-working-circuit) shows the separation between the speaker and microphone. The [demonstration](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4) shows the same speaker reproducing the original voice and both harmonies together.
 
 ## 4. Challenges and Solutions
 

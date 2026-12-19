@@ -14,6 +14,10 @@ We started with a simple check. Could we upload a program to the ESP32, see it r
 2. We connected the ESP32 DevKit V1 by USB and selected the ESP32 Dev Module board profile and the corresponding serial port.
 3. We uploaded a blink sketch and checked serial communication. We also prepared the ESP32 I²S driver for the next stage.
 
+![Setup sequence from the Arduino IDE through USB upload to the ESP32 and LED and serial checks](../../assets/project5/setup.png)
+
+*Setup sequence reconstructed from our Week 1 procedure.*
+
 ### LED verification
 
 The sketch configured the onboard LED pin as an output in `setup()`. In `loop()`, it alternated the pin between high and low, with a delay after each change. A repeating blink let us distinguish a running sketch from a power indicator that stays on.
@@ -44,9 +48,7 @@ The [later audio sketch](../../code/project5/LiveHarmony/LiveHarmony.ino#L498-L5
 
 ### Hardware assembly
 
-We soldered the module connections, assembled the breadboard and identified the clock, word-select and data pins for both audio interfaces. The photograph below shows the completed assembly during the later demonstration. Our Week 1 blink result is recorded in the table above.
-
-<a href="../../assets/project5/prototype.jpg"><img src="../../assets/project5/prototype.jpg" width="220" alt="ESP32 breadboard with jumper wires, microphone, USB connection and speaker"></a>
+We soldered the module connections, assembled the breadboard and identified the clock, word-select and data pins for both audio interfaces. The [final working circuit photo](../project5.md#final-working-circuit) shows how the modules were arranged once the audio system was complete. We recorded the Week 1 LED and serial checks in the table above.
 
 ## 4. Challenges and Solutions
 
