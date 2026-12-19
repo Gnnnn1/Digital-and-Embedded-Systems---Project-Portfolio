@@ -66,25 +66,25 @@ These Arduino Serial Plotter captures show the 500 Hz test in the time domain. *
 
 The red and blue traces nearly overlap. The filter changes the waveform very little.
 
-![Arduino Serial Plotter with a 2-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength2.webp)
+![Arduino Serial Plotter with a 2-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength2.png)
 
 #### Window of 4
 
 The red peaks are slightly smoother and occur just after the blue peaks. This setting also gave us the clearest speech while reducing noise.
 
-![Arduino Serial Plotter with a 4-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength4.webp)
+![Arduino Serial Plotter with a 4-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength4.png)
 
 #### Window of 8
 
 The red peaks shift farther to the right and the peak-to-peak amplitude decreases. The delay is especially clear on the steep sides of each cycle.
 
-![Arduino Serial Plotter with an 8-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength8.webp)
+![Arduino Serial Plotter with an 8-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength8.png)
 
 #### Window of 16
 
 The red trace has the smallest swing relative to its input and the largest visible delay. The blue peaks occur about a quarter cycle before the corresponding red peaks.
 
-![Arduino Serial Plotter with a 16-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength16.webp)
+![Arduino Serial Plotter with a 16-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength16.png)
 
 ### Calculated frequency response
 
