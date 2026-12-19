@@ -1,200 +1,74 @@
-# Week 2 – Audio Acquisition and Playback
+# Week 2 – Audio Interface Development
 
-**ELIC329 – Real-Time Vocal Harmony Generator Using ESP32**
+[← Project 5 Main Page](../project5.md)
 
 ## 1. Introduction
 
-This mini project establishes the live audio path for an ESP32-based vocal harmony generator. An INMP441 microphone captures sound, the ESP32 stores the samples in a buffer, and a MAX98357A I²S amplifier drives a speaker.
+We brought up the audio path in two stages. First we checked whether the INMP441 responded to speech and clapping. Then we sent the captured samples to the MAX98357A and listened to the speaker. This gave us a reference for the filtering tests in Week 3.
 
-The microphone input was first checked using Arduino Serial Plotter. The program was then expanded to include buffered audio output. After troubleshooting the wiring and testing the speaker output with a generated tone, live microphone-to-speaker playback was achieved: I could hear my voice through the speaker.
+## 2. Design Summary
 
-This stage implements unprocessed audio playback. Pitch shifting and vocal harmony generation will be added in later stages.
+### I²S wiring
 
-## 2. Hardware and Software
+![INMP441 connected to ESP32 GPIO 26, 27 and 33. MAX98357A connected to GPIO 14, 15 and 22. Both modules share ground.](../../assets/project5/wiring.png)
 
-| Component / tool | Purpose |
-|---|---|
-| ESP32 development board | Audio acquisition, buffering, and output |
-| INMP441 I²S microphone | Digital sound capture |
-| MAX98357A I²S amplifier | Digital audio conversion and speaker drive |
-| Speaker | Playback of the captured voice |
-| Breadboard and jumper wires | Hardware interconnection |
-| USB data cable | ESP32 programming and power |
-| Arduino IDE | Development and uploading; initial setup used IDE 1.8.19 through Humber myApps |
-| ESP32 by Espressif Systems, version 2.0.17 | Working board-support package |
-| Serial Monitor / Serial Plotter | Startup messages and microphone sample visualization |
-
-**Board selection:** ESP32 Dev Module  
-**Included headers:** `Arduino.h`, `driver/i2s.h`, and `math.h` for the optional tone test. No additional audio library was required.
-
-## 3. System Design
-
-| INMP441 Microphone | → ESP32 → | MAX98357A Amplifier | → Speaker |
-|---|---|---|---|
-| Captures sound and sends I²S data | Receives, buffers, and transmits audio | Converts digital audio and amplifies it | Plays the captured voice |
-
-**Input:** SCK → GPIO26, WS → GPIO27, SD → GPIO33.  
-**Output:** BCLK → GPIO14, LRC → GPIO15, DIN → GPIO22.
-
-The program uses **I²S port 0 for input** and **I²S port 1 for output**. Both are configured for 16 kHz audio with two 32-bit slots per frame. Each port generates its own BCLK and WS signals; the microphone and amplifier clocks are wired separately. All modules share ground.
-
-The MAX98357A uses **I²S**, not I²C. Its `SD` pin controls shutdown/channel selection; audio data enters through `DIN`.
-
-### Microphone connections
-
-| INMP441 pin | ESP32 connection | Function |
+| Signal | INMP441 · I²S0 receive | MAX98357A · I²S1 transmit |
 |---|---|---|
-| VDD | 3V3 | Microphone power |
-| GND | GND | Ground reference |
-| L/R | GND | Selects left-channel transmission |
-| SCK / BCLK | D26 / GPIO26 | Input bit clock |
-| WS | D27 / GPIO27 | Input word-select clock |
-| SD / DOUT | D33 / GPIO33 | Microphone data output |
+| Bit clock | GPIO26 → SCK | GPIO14 → BCLK |
+| Word select | GPIO27 → WS | GPIO15 → LRC |
+| Audio data | SD → GPIO33 | GPIO22 → DIN |
 
-### Amplifier connections
+The ESP32 supplies the clocks on both ports. Audio data flows into GPIO33 and out of GPIO22. We grounded the microphone’s L/R pin to select the left slot. The amplifier drives a single speaker.
 
-The bottom header order is listed **left to right with the component side facing forward and the green speaker terminal at the top**.
+### Sample format and timing
 
-| Position | MAX98357A pin | Connection |
+Each frame contains two 32-bit slots. The microphone supplies a 24-bit sample in its selected slot. We kept the two-slot I²S format and extracted one mono sample per frame.
+
+| Parameter | Value |
+|---|---:|
+| Sample rate and word-select frequency | 16 kHz |
+| Bits per frame | 2 × 32 = 64 bits |
+| Calculated bit clock | 16,000 × 64 = 1.024 MHz |
+| Time per frame | 62.5 µs |
+
+![Simplified I²S timing showing the bit clock, word select and data during the left and right channel slots.](../../assets/project5/i2s-timing.png)
+
+*The timing diagram illustrates channel selection. It shows a shortened data word for readability.*
+
+### Audio transfer
+
+We used the ESP32 I²S driver in `driver/i2s.h`. Direct memory access (DMA) transferred blocks between the peripherals and memory while the CPU handled the samples.
+
+1. `i2s_driver_install()` and `i2s_set_pin()` configured each port and its GPIO assignments.
+2. `i2s_read()` filled the input buffer. We selected the microphone slot from each pair of words.
+3. We placed the mono signal in both output slots and used `i2s_write()` to send the block to the amplifier.
+
+The [live prototype’s I²S setup and processing loop](../../code/project5/LiveHarmony/LiveHarmony.ino#L498-L620) show this interface with the later processing stages added.
+
+## 3. Testing and Results
+
+| Test | What we observed | What it verified |
 |---|---|---|
-| 1 | LRC / WS | ESP32 D15 / GPIO15 |
-| 2 | BCLK | ESP32 D14 / GPIO14 |
-| 3 | DIN | ESP32 D22 / GPIO22 |
-| 4 | GAIN | Unconnected |
-| 5 | SD / MODE | ESP32 3V3 |
-| 6 | GND | ESP32 GND |
-| 7 | VIN | ESP32 VIN in the USB-powered setup |
+| Speak near the microphone | The amplitude changed with speech in Arduino Serial Plotter. | The receiver was capturing a changing signal. |
+| Clap near the microphone | The plot showed a sharp peak. | The input responded to a short transient. |
+| Listen through the speaker | We heard our speech without major distortion. | The microphone and amplifier worked together. |
+| Continue speaking | Playback continued without major interruptions. | The transfer loop kept up during the test. |
 
-The amplifier supply voltage was not measured during this session because a multimeter was unavailable. VIN is intended to provide the amplifier's approximately 5 V supply in this arrangement; successful playback is a functional result, not a recorded voltage measurement.
+The [assembled prototype](../../assets/project5/prototype.jpg) shows the physical separation between the speaker and microphone. The [final demonstration](../../assets/project5/demo.mp4) shows the same hardware operating with harmony processing.
 
-The microphone's SD connects only to GPIO33. The amplifier's SD connects to 3V3 to enable it and select the left output channel. These two pins must not be joined.
+## 4. Challenges and Solutions
 
-### Speaker connections
+During an early speaker test, the serial monitor showed 440 Hz test mode but we heard no tone. That message only confirmed which program branch was running. We checked the input separately with Serial Plotter and verified the complete path by listening to speech. The later playback test succeeded. We did not isolate a single cause for the earlier silence.
 
-| Green terminal | Connection |
-|---|---|
-| Left, marked − | Speaker negative wire |
-| Right, marked + | Speaker positive wire |
+We also moved the speaker away from the microphone to reduce acoustic feedback during continuous playback.
 
-The speaker wires are secured in the terminal block. Neither speaker terminal connects to GND. Power is disconnected before wiring changes.
+## 5. Individual Contributions
 
-## 4. Audio Acquisition and Buffering
+- **Gian Lau** led the [I²S programming](../../code/project5/LiveHarmony/LiveHarmony.ino#L498-L570) and worked with Amy to wire the modules and test capture and playback.
+- **Amy Copegog** documented the [pin assignments](#2-design-summary) and [listening tests](#3-testing-and-results) and shared the wiring and testing with Gian.
 
-The INMP441 produces signed 24-bit audio, received in 32-bit I²S slots. The working input configuration captures both slots so the active microphone signal can be identified as A or B in the diagnostic plot.
+## 6. Next Steps
 
-| Parameter | Configuration / calculation |
-|---|---|
-| Sampling frequency | 16,000 samples per second per channel |
-| Slot width | 32 bits |
-| Slots per frame | 2 |
-| Calculated BCLK per port | 16,000 × 32 × 2 = 1.024 MHz |
-| Frames per block | 256 |
-| Input application buffer | 256 × 2 × 4 = 2,048 bytes |
-| Output application buffer | 256 × 2 × 4 = 2,048 bytes |
-| Total application audio arrays | 4,096 bytes, excluding DMA and driver memory |
-| Audio duration per block | 256 / 16,000 = 16 ms |
-| DMA configuration | 4 buffers of 256 frames per port |
-| Serial baud rate | 115200 |
+Keep the sample rate at 16 kHz, compare the unfiltered signal with several moving-average lengths and check whether filtering finishes within one audio block.
 
-The clock frequency is calculated from the settings, not measured. The 16 ms block duration does not represent a measured end-to-end latency; DMA queues and other stages add delay.
-
-The input code continuously transfers microphone samples into an array:
-
-```cpp
-int32_t audio[FRAME_COUNT * 2];
-int32_t speakerAudio[FRAME_COUNT * 2];
-
-i2s_read(MIC_PORT, audio, sizeof(audio),
-         &bytesRead, pdMS_TO_TICKS(1000));
-```
-
-## 5. Program Operation
-
-### I²S setup
-
-The microphone uses `I2S_MODE_MASTER | I2S_MODE_RX`, while the amplifier output uses `I2S_MODE_MASTER | I2S_MODE_TX`. Both use `I2S_BITS_PER_SAMPLE_32BIT`, `I2S_CHANNEL_FMT_RIGHT_LEFT`, and standard I²S communication.
-
-The program checks driver return values and prints an error if initialization or a transfer fails.
-
-### Select and scale the microphone signal
-
-`MIC_SLOT` selects A (`0`) or B (`1`) from the received buffer. The selected sample is multiplied by `VOLUME` and copied into both output slots:
-
-```cpp
-int32_t microphoneSample = audio[2 * i + MIC_SLOT];
-int32_t outputSample =
-    (int32_t)((double)microphoneSample * VOLUME);
-
-speakerAudio[2 * i]     = outputSample;
-speakerAudio[2 * i + 1] = outputSample;
-```
-
-Duplicating the signal makes the same voice available in either amplifier output channel. The exact final slot and volume should be retained in the saved working sketch; they were not separately recorded after playback was confirmed.
-
-### Buffered output
-
-`i2s_write()` sends the prepared samples to the amplifier. A loop handles partial writes until the complete block has been transferred. DMA supports continuous audio movement while the CPU prepares the next block.
-
-### Diagnostic and playback modes
-
-| Setting | Purpose |
-|---|---|
-| `TEST_TONE = true` | Sends a generated 440 Hz tone to check speaker output |
-| `TEST_TONE = false` | Sends captured microphone audio to the speaker |
-| `PRINT_SAMPLES = true` | Prints sparse individual A/B samples for diagnosis |
-| `PRINT_SAMPLES = false` | Avoids ongoing serial output during normal playback |
-
-The tone amplitude was increased from 1% to 5% of digital full scale during troubleshooting. Sound was subsequently heard, followed by successful voice playback. These percentages are digital sample amplitudes, not measured speaker power or sound levels.
-
-## 6. Testing and Results
-
-![Microphone input waveform](</code/audio(harmony)/i2s_microphone_waveform.png>)
-
-*Figure 1. Microphone diagnostic output: A is blue and B is red. Values represent scaled signed audio samples.*
-
-Channel A shows substantial positive and negative sample changes while B remains near zero in this capture. Positive and negative readings are normal for signed audio data. The microphone-only sketch was confirmed to respond to sound.
-
-The plot consists of short snapshots separated by capture gaps. Joining them produces abrupt steps, so this screenshot is suitable for illustrating input activity but not for measuring pitch or waveform period.
-
-### Playback results
-
-| Test | Observation / result |
-|---|---|
-| ESP32 LED test | Successful programming and GPIO control |
-| Microphone input test | Sound input received and displayed in Serial Plotter |
-| Generated tone output | Audible output obtained during troubleshooting |
-| Live microphone-to-speaker playback | Successful: my voice could be heard through the speaker |
-| Measured supply voltages | Not recorded; multimeter unavailable |
-| Quantitative latency, distortion, and frequency response | Not measured |
-
-### Troubleshooting
-
-| Problem | Action and finding |
-|---|---|
-| ESP32 compilation failures | Board package 2.0.17 provided a working development configuration |
-| Initial microphone readings near zero | Wiring and raw samples were checked; the two-slot diagnostic revealed usable input |
-| Fast-scrolling values | Display updates were limited separately from audio sampling |
-| Constant high-pitched noise | Correcting the wiring stopped the squeal |
-| Confusion between microphone SD and amplifier SD | Their separate data and enable functions were identified and wiring clarified |
-| Silent output | Amplifier pin order, speaker connections, enable wiring, and tone mode were checked |
-| Tone difficult to hear | Tone amplitude was increased; sound was then reported |
-| Final voice test | Live playback was confirmed after returning to microphone mode |
-
-## 7. Demonstration
-
-The live playback test demonstrated the complete path:
-
-**Singing or speech → INMP441 → ESP32 buffer → MAX98357A → speaker.**
-
-For a recorded demonstration, show the hardware, speak near the microphone, and capture the corresponding speaker output. Keep the speaker away from the microphone to reduce feedback.
-
-**Demonstration video:** to be added. Live playback has been confirmed, but a video has not yet been supplied for this portfolio.
-
-<!-- After uploading the demonstration to GitHub, paste its actual video URL here. -->
-
-## 8. Conclusion and Next Steps
-
-The Week 2 objective was achieved: microphone audio was captured at a configured 16 kHz sampling rate, stored in a buffer, and played through the MAX98357A and speaker. Serial plotting helped validate acquisition, while a generated tone helped separate output troubleshooting from microphone troubleshooting.
-
-The next stage is to preserve the working loopback sketch and add audio processing incrementally. Filtering, pitch shifting, and mixing will build on this audio path to create the vocal harmony effect. Longer-duration stability also needs evaluation because the input and output currently use separate clock-generating ports.
-
+[← Week 1](week1.md) · [Continue to Week 3 →](week3.md)
