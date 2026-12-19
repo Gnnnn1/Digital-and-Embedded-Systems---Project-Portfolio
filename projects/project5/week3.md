@@ -56,18 +56,43 @@ We listened to the unfiltered signal and compared it with the output at 2, 4, 8 
 | 8 | 32 bytes | 892 Hz | 2,000 Hz | High-frequency detail was less distinct |
 | 16 | 64 bytes | 444 Hz | 1,000 Hz | Speech sounded muffled |
 
+### Measured waveforms
+
+These Arduino Serial Plotter captures show the 500 Hz test in the time domain. **Blue** is the original signal and **red** is the moving-average output. The vertical scale changes between captures, so we compared the two traces within each plot.
+
+[2 samples](#window-of-2) · [4 samples](#window-of-4) · [8 samples](#window-of-8) · [16 samples](#window-of-16)
+
+#### Window of 2
+
+The red and blue traces nearly overlap. The filter changes the waveform very little.
+
+![Arduino Serial Plotter with a 2-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength2.webp)
+
+#### Window of 4
+
+The red peaks are slightly smoother and occur just after the blue peaks. This setting also gave us the clearest speech while reducing noise.
+
+![Arduino Serial Plotter with a 4-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength4.webp)
+
+#### Window of 8
+
+The red peaks shift farther to the right and the peak-to-peak amplitude decreases. The delay is especially clear on the steep sides of each cycle.
+
+![Arduino Serial Plotter with an 8-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength8.webp)
+
+#### Window of 16
+
+The red trace has the smallest swing relative to its input and the largest visible delay. The blue peaks occur about a quarter cycle before the corresponding red peaks.
+
+![Arduino Serial Plotter with a 16-sample moving average, original in blue and filtered in red](../../assets/project5/filterlength16.webp)
+
+### Calculated frequency response
+
+The four captures above show the output at one test frequency. The graph below predicts the response across the full audio band up to 8 kHz. For a moving average of length $N$, the group delay is $(N-1)/2$ samples. At 16 kHz, the 16-sample filter delays a 500 Hz tone by about 0.47 ms, close to one quarter of its 2 ms period.
+
 ![Calculated magnitude responses for moving averages of 2, 4, 8 and 16 samples at a 16 kHz sample rate.](../../assets/project5/filter-response.png)
 
 The chart shows the ideal filter response. The first null occurs at $f_s/N$. At 500 Hz the calculated loss is about **0.21 dB** for four samples and **3.91 dB** for sixteen. This helps explain why a smoother waveform did not always sound clearer.
-
-<details>
-<summary>View an illustrative waveform comparison</summary>
-
-![Illustration of the same waveform before and after moving-average smoothing](../../assets/project5/filter-example.png)
-
-The blue trace shows the input and the red trace shows the smoothed output. This illustration is a simulation. The listening observations above came from the hardware test.
-
-</details>
 
 ### Real-time operation
 
