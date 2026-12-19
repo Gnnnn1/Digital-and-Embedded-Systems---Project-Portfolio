@@ -26,7 +26,6 @@ We built a vocal harmonizer that records a two-second phrase and plays it back t
 | 2 | Audio Interface Development | [Week 2](project5/week2.md) |
 | 3 | Audio Sampling and Basic DSP | [Week 3](project5/week3.md) |
 | 4 | Application Development | [Week 4](project5/week4.md) |
-| 5 & 6 | Integration and Testing | [Final system and results](#final-system-and-results) |
 
 ## Final System and Results
 
