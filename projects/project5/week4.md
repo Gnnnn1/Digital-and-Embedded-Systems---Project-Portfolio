@@ -73,7 +73,7 @@ The [live prototype](../../code/project5/LiveHarmony/LiveHarmony.ino) contains t
 
 ## 3. Testing and Results
 
-[Open the hardware demo with sound](../../assets/project5/demo.mp4)
+[Open the hardware demo with sound](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4)
 
 | Approximate video time | What to listen or look for |
 |---|---|
