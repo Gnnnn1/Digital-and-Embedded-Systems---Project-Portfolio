@@ -54,7 +54,7 @@ The [live prototype’s I²S setup and processing loop](../../code/project5/Live
 | Listen through the speaker | We heard our speech without major distortion. | The microphone and amplifier worked together. |
 | Continue speaking | Playback continued without major interruptions. | The transfer loop kept up during the test. |
 
-The [assembled prototype](../../assets/project5/prototype.jpg) shows the physical separation between the speaker and microphone. The [final demonstration](../../assets/project5/demo.mp4) shows the same hardware operating with harmony processing.
+The [assembled prototype](../../assets/project5/prototype.jpg) shows the physical separation between the speaker and microphone. The [final demonstration](https://gnnnn1.github.io/Digital-and-Embedded-Systems---Project-Portfolio/assets/project5/demo.mp4) shows the same hardware operating with harmony processing.
 
 ## 4. Challenges and Solutions
 
